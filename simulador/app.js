@@ -337,6 +337,38 @@
     ];
   }
 
+  // Resumo do aprendizado, mostrado assim que a pessoa termina os 4 clientes.
+  function resumoAprendizado(s) {
+    var notas = {};
+    s.ids.forEach(function (id) {
+      var a = s.res[id].aval; if (!a) return;
+      a.criterios.forEach(function (c) { (notas[c.nome] = notas[c.nome] || []).push(Number(c.nota)); });
+    });
+    var medias = Object.keys(notas).map(function (n) {
+      return { nome: n, m: notas[n].reduce(function (x, y) { return x + y; }, 0) / notas[n].length };
+    }).sort(function (a, b) { return b.m - a.m; });
+    if (!medias.length) return null;
+    var forte = medias[0], fraco = medias[medias.length - 1];
+    var dicas = [];
+    s.ids.forEach(function (id) {
+      var a = s.res[id].aval; if (!a) return;
+      a.melhorar.forEach(function (t) { if (dicas.indexOf(t) === -1) dicas.push(t); });
+    });
+    var pior = s.ids.filter(function (id) { return s.res[id].aval; })
+      .sort(function (x, y) { return s.res[x].aval.nota - s.res[y].aval.nota; })[0];
+    var frase = pior ? s.res[pior].aval.fraseExemplo : "";
+    return h("div", { class: "aprendizado" },
+      h("div", { class: "eval-grid" },
+        h("div", { class: "panel" }, h("span", { class: "eyebrow" }, "Seu ponto forte"),
+          h("h3", null, forte.nome), h("p", { class: "muted" }, "Média " + fmt(forte.m) + " nos 4 atendimentos. Continue assim.")),
+        h("div", { class: "panel" }, h("span", { class: "eyebrow" }, "Para treinar mais"),
+          h("h3", null, fraco.nome), h("p", { class: "muted" }, "Média " + fmt(fraco.m) + ". É aqui que você mais pode crescer."))),
+      dicas.length ? h("div", { class: "panel" }, h("h3", null, "Dicas dos seus atendimentos"),
+        h("ul", { class: "list" }, dicas.slice(0, 5).map(function (t) { return h("li", null, t); }))) : null,
+      frase ? h("div", { class: "panel" }, h("h3", null, "Uma frase para usar no dia a dia"), h("p", { class: "example" }, frase)) : null,
+      h("p", { class: "muted" }, "Esta é a avaliação preliminar da IA. O instrutor vai ler suas conversas e fazer a avaliação final."));
+  }
+
   function telaPainel() {
     var s = estado.sessao;
     var feitos = concluidos().length;
@@ -380,6 +412,7 @@
             return h("tr", null, h("td", null, chip(p.perfil)), h("td", null, p.nome + " (" + temperamento(id).rotulo.toLowerCase() + ") · " + r.aval.resultado),
               h("td", { class: "n", style: "color:" + corNota(r.aval.nota) }, fmt(r.aval.nota)));
           })))),
+        resumoAprendizado(s),
         h("div", { class: "row" },
           h("button", { class: "btn", onclick: function () { novaSessao(); ui.copiado = ""; render(); } }, "Novo treino com outros clientes"),
           h("button", { class: "btn ghost", onclick: copiarRelatorio }, "Copiar resultado")),

@@ -22,7 +22,7 @@ Os dois links da aula:
 
 ## 2. Teste completo (cerca de 40 minutos)
 
-Faça como aluno e depois como instrutor. Use um nome que deixe claro que é teste, como "Teste Luísa".
+Faça como aluno e depois como instrutor. Use um nome que deixe claro que é teste, como "Teste Luísa". As mensagens prontas para fazer o papel de atendente estão em `docs/respostas-prontas-para-teste.md`.
 
 **Como aluno, no computador**
 - [ ] Abrir o link dos alunos. A logo e a página escura aparecem.
@@ -34,6 +34,7 @@ Faça como aluno e depois como instrutor. Use um nome que deixe claro que é tes
 - [ ] Encerrar cada conversa e ver a avaliação preliminar (nota, critérios, dicas, frase sugerida).
 - [ ] Enquanto uma avaliação carrega, clicar em "Atender o próximo cliente enquanto isso".
 - [ ] Recarregar a página no meio de uma conversa: o treino continua de onde parou.
+- [ ] No fim dos 4, conferir o resumo do treino (ponto forte, ponto para treinar, dicas e frase sugerida).
 - [ ] No fim dos 4, preencher o feedback (nota de 1 a 5, o que aprendeu, uma dúvida de exemplo) e enviar.
 
 **Como aluno, no celular**
