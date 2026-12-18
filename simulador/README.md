@@ -11,6 +11,10 @@ Site para a etapa prática do treinamento comercial. O atendente coloca o nome, 
 
 A nota que a IA dá ao atendente é preliminar. Na área do instrutor, cada atendimento tem um campo para a avaliação final (nota, comentário e quem avaliou), e as médias passam a usar essa nota.
 
+No fim do treino, o atendente responde um feedback curto: nota de 1 a 5 para o treino, o que aprendeu, dúvidas e sugestões. Quem precisa sair antes também consegue enviar. Na área do instrutor aparecem o feedback de cada pessoa, o resumo da turma, a lista de dúvidas para responder na aula e uma planilha só de feedbacks. Para limpar testes, a página de cada atendente tem "Apagar todos os dados deste atendente".
+
+Roteiro de teste e da aula: `docs/roteiro-teste-e-aula.md`.
+
 A página dos alunos não tem nenhum link para a área do instrutor. A página de cada atendente tem endereço próprio (`/instrutor?atendente=nome`), que dá para guardar ou mandar para outro instrutor (ele também vai precisar da senha).
 
 ## Como funciona
@@ -23,7 +27,7 @@ A página dos alunos não tem nenhum link para a área do instrutor. A página d
 | Textos enviados ao Claude (cliente e avaliação) | `lib/prompts.js` |
 | Chamadas à API do Claude | `lib/claude.js` |
 | Onde os resultados ficam salvos | `lib/armazenamento.js` |
-| Rotas do servidor | `api/config.js`, `api/cliente.js`, `api/avaliar.js`, `api/resultados.js` |
+| Rotas do servidor | `api/config.js`, `api/cliente.js`, `api/avaliar.js`, `api/feedback.js`, `api/resultados.js` |
 
 Os detalhes escondidos de cada cliente ficam só no servidor: o atendente não consegue vê-los pelo navegador.
 

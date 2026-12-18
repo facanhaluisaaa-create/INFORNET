@@ -48,3 +48,8 @@ export function validarMensagens(msgs) {
   if (limpas[0].de !== "cliente") return null;
   return limpas;
 }
+
+// Mesma regra da área do instrutor: "Dilmara", "dilmára " e "DILMARA" são a mesma pessoa.
+export function chaveNome(nome) {
+  return String(nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+}

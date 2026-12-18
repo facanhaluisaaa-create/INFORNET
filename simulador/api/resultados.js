@@ -1,6 +1,6 @@
-// POST /api/resultados: lista, apaga ou recebe a avaliação final do instrutor. Exige a senha do instrutor.
-import { responder, lerCorpo, senhaInstrutorValida } from "../lib/http.js";
-import { listarResultados, apagarResultado, atualizarResultado, bancoConfigurado } from "../lib/armazenamento.js";
+// POST /api/resultados: lista resultados e feedbacks, apaga, ou recebe a avaliação final do instrutor. Exige a senha do instrutor.
+import { responder, lerCorpo, senhaInstrutorValida, chaveNome } from "../lib/http.js";
+import { listarResultados, apagarResultado, atualizarResultado, listarFeedbacks, apagarFeedback, apagarAtendente, bancoConfigurado } from "../lib/armazenamento.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return responder(res, 405, { erro: "Use POST." });
@@ -12,6 +12,8 @@ export default async function handler(req, res) {
 
   try {
     if (corpo.apagar) await apagarResultado(String(corpo.apagar));
+    if (corpo.apagarFeedback) await apagarFeedback(String(corpo.apagarFeedback));
+    if (corpo.apagarAtendente) await apagarAtendente(chaveNome(corpo.apagarAtendente), chaveNome);
     if (corpo.avaliacaoInstrutor) {
       const a = corpo.avaliacaoInstrutor;
       const nota = Number(a.nota);
@@ -26,8 +28,8 @@ export default async function handler(req, res) {
       });
       if (!ok) return responder(res, 404, { erro: "Resultado não encontrado. Atualize a página." });
     }
-    const resultados = await listarResultados();
-    responder(res, 200, { resultados, bancoConfigurado });
+    const [resultados, feedbacks] = await Promise.all([listarResultados(), listarFeedbacks()]);
+    responder(res, 200, { resultados, feedbacks, bancoConfigurado });
   } catch (e) {
     console.error("resultados:", e.message);
     responder(res, 502, { erro: "Não foi possível ler os resultados agora. Tente de novo." });

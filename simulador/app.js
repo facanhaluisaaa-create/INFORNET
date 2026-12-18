@@ -406,9 +406,72 @@
           h("div", { class: "stat" }, h("span", null, "Concluídos"), h("strong", null, feitos + " de 4")),
           h("div", { class: "stat" }, h("span", null, "Média"), h("strong", m != null ? { style: "color:" + corNota(m) } : null, m != null ? fmt(m) : "–")))),
       resumo,
+      feitos === 4 ? blocoFeedback(feitos) : null,
       h("section", { class: "grid", "aria-label": "Clientes do treino" }, cards),
-      feitos < 4 ? reinicio : null
+      feitos < 4 ? reinicio : null,
+      feitos > 0 && feitos < 4 ? blocoFeedback(feitos) : null
     ];
+  }
+
+  // ---------- feedback do atendente sobre o treino ----------
+  async function enviarFeedback(e) {
+    e.preventDefault();
+    var s = estado.sessao, fb = s.fbRascunho || {};
+    if (ui.enviandoFb) return;
+    if (!fb.nota) { ui.erroFb = "Escolha uma nota de 1 a 5."; render(); return; }
+    if (!String(fb.aprendeu || "").trim()) { ui.erroFb = "Conte o que você aprendeu ou vai usar no dia a dia."; render(); return; }
+    ui.erroFb = ""; ui.enviandoFb = true; render();
+    try {
+      await api("/api/feedback", {
+        codigo: estado.codigo, nome: estado.nome, sessaoId: s.id, modo: s.modo, atendimentosConcluidos: concluidos().length,
+        nota: fb.nota, aprendeu: fb.aprendeu, duvidas: fb.duvidas, sugestoes: fb.sugestoes
+      });
+      s.feedbackEnviado = new Date().toISOString();
+      delete s.fbRascunho;
+    } catch (err) {
+      ui.erroFb = err.mensagem || "Não foi possível enviar agora. Tente de novo.";
+    } finally {
+      ui.enviandoFb = false; salvar(); render();
+    }
+  }
+
+  function blocoFeedback(feitos) {
+    var s = estado.sessao;
+    if (s.feedbackEnviado) {
+      return h("section", { class: "summary" }, h("h2", null, "Obrigado pelo feedback!"),
+        h("p", { class: "muted" }, "Suas respostas foram enviadas ao instrutor. Se lembrar de mais alguma dúvida, fale com ele na aula."));
+    }
+    var fb = s.fbRascunho || (s.fbRascunho = { nota: null, aprendeu: "", duvidas: "", sugestoes: "" });
+    function campo(id, chave, rotulo, dica, obrigatorio) {
+      var t = h("textarea", { id: id, rows: "3", placeholder: dica, maxlength: "3000", required: obrigatorio || null,
+        oninput: function (e) { fb[chave] = e.target.value; salvar(); } });
+      t.value = fb[chave] || "";
+      return h("div", { class: "field" }, h("label", { for: id }, rotulo + (obrigatorio ? "" : " (opcional)")), t);
+    }
+    var form = h("form", { class: "feedback", onsubmit: enviarFeedback },
+      h("fieldset", { class: "modes" },
+        h("legend", null, "De 1 a 5, quanto este treino te ajudou?"),
+        h("div", { class: "notas" }, [1, 2, 3, 4, 5].map(function (n) {
+          return h("label", { class: "nota-opt", for: "fb-n" + n },
+            h("input", { type: "radio", name: "fb-nota", id: "fb-n" + n, value: String(n), checked: fb.nota === n,
+              onchange: function () { fb.nota = n; salvar(); } }),
+            h("span", null, String(n)));
+        })),
+        h("p", { class: "muted" }, "1 = ajudou pouco · 5 = ajudou muito")),
+      campo("fb-aprendeu", "aprendeu", "O que você aprendeu ou vai usar no dia a dia?", "Ex.: perguntar como a pessoa usa a internet antes de oferecer o plano", true),
+      campo("fb-duvidas", "duvidas", "Ficou alguma dúvida? Escreva aqui", "Pode ser sobre o atendimento, os planos, a negociação ou o próprio simulador"),
+      campo("fb-sugestoes", "sugestoes", "Algum cliente pareceu fora da realidade? Tem alguma sugestão?", "Conte o que mudaria"),
+      ui.erroFb ? h("p", { class: "form-error", role: "alert" }, ui.erroFb) : null,
+      h("div", { class: "row" }, h("button", { class: "btn", type: "submit", disabled: ui.enviandoFb }, ui.enviandoFb ? "Enviando…" : "Enviar feedback")));
+    if (feitos === 4) {
+      return h("section", { class: "summary", id: "feedback" },
+        h("h2", null, "Para fechar: conte como foi"),
+        h("p", { class: "muted" }, "Leva uns 2 minutos. O instrutor vai ler suas respostas para tirar as dúvidas na aula."),
+        form);
+    }
+    return h("details", { class: "summary" },
+      h("summary", null, h("strong", null, "Precisa sair antes de terminar? Envie seu feedback do treino")),
+      form);
   }
 
   function cola(p) {

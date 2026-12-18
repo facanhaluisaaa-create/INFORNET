@@ -41,6 +41,11 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
 .kpi span { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .kpi strong { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .section { display: grid; gap: 12px; }
+.kpis.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.panel.fb { gap: 8px; }
+.fb-nota { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fb-duvida { color: var(--ink); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border-radius: 8px; padding: 8px 10px; }
 .tag-nota { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .pend { color: var(--warn); font-weight: 600; font-size: .85rem; }
 .panel.final { border-color: var(--accent-text); }
@@ -61,7 +66,7 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
   function nivel(m) { return NIVEIS[m] || m || "–"; }
   var senha = "";
   try { senha = sessionStorage.getItem(KEY) || ""; } catch (e) { /* sem armazenamento */ }
-  var st = { dados: null, erro: "", carregando: false, filtroNome: "", filtroPerfil: "", pessoa: null, aberto: null, apagar: null, editando: null, avisoBanco: false };
+  var st = { dados: null, erro: "", carregando: false, filtroNome: "", filtroPerfil: "", pessoa: null, aberto: null, apagar: null, editando: null, apagarPessoa: false, apagarFb: null, feedbacks: [], avisoBanco: false };
   var app = document.getElementById("app");
 
   function h(tag, props) {
@@ -115,7 +120,7 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
         if (resp.status === 401) { senha = ""; try { sessionStorage.removeItem(KEY); } catch (e) {} }
         st.dados = null;
       } else {
-        st.dados = j.resultados || []; st.avisoBanco = !j.bancoConfigurado;
+        st.dados = j.resultados || []; st.feedbacks = j.feedbacks || []; st.avisoBanco = !j.bancoConfigurado;
         try { sessionStorage.setItem(KEY, senha); } catch (e) {}
       }
     } catch (e) {
@@ -156,6 +161,36 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
         .concat([r.pontosFortes.join(" | "), r.melhorar.join(" | ")]));
     });
     var texto = "﻿" + linhas.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
+    var url = URL.createObjectURL(new Blob([texto], { type: "text/csv;charset=utf-8" }));
+    var a = h("a", { href: url, download: arquivo }); document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ---------- feedback dos atendentes ----------
+  function feedbacksDe(chaveP) {
+    return (st.feedbacks || []).filter(function (f) { return !chaveP || chave(f.nome) === chaveP; })
+      .sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+  }
+  function cartaoFeedback(f, mostrarNome) {
+    var confirmar = st.apagarFb === f.id;
+    return h("article", { class: "panel fb" },
+      h("div", { class: "crit-top" },
+        h("strong", null, (mostrarNome ? f.nome + " · " : "") + data(f.data)),
+        h("span", { class: "fb-nota", style: "color:" + cor(f.nota * 2) }, f.nota + " / 5")),
+      h("p", { class: "muted" }, f.atendimentosConcluidos + " de 4 clientes atendidos" + (f.modo ? " · nível " + nivel(f.modo) : "")),
+      h("div", null, h("b", null, "O que aprendeu: "), f.aprendeu),
+      f.duvidas ? h("div", { class: "fb-duvida" }, h("b", null, "Dúvidas: "), f.duvidas) : h("div", { class: "muted" }, "Sem dúvidas registradas."),
+      f.sugestoes ? h("div", null, h("b", null, "Sugestões: "), f.sugestoes) : null,
+      confirmar
+        ? h("div", { class: "confirm" }, h("span", null, "Apagar este feedback?"),
+            h("button", { class: "btn danger", onclick: function () { st.apagarFb = null; carregar({ apagarFeedback: f.id }); } }, "Apagar"),
+            h("button", { class: "btn ghost", onclick: function () { st.apagarFb = null; render(); } }, "Cancelar"))
+        : h("div", null, h("button", { class: "btn link", onclick: function () { st.apagarFb = f.id; render(); } }, "Apagar feedback")));
+  }
+  function csvFeedback(lista, arquivo) {
+    var linhas = [["Data", "Atendente", "Nível do treino", "Clientes atendidos", "Nota do treino (1 a 5)", "O que aprendeu", "Dúvidas", "Sugestões"]];
+    lista.forEach(function (f) { linhas.push([data(f.data), f.nome, nivel(f.modo), f.atendimentosConcluidos, f.nota, f.aprendeu, f.duvidas, f.sugestoes]); });
+    var texto = "\ufeff" + linhas.map(function (l) { return l.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
     var url = URL.createObjectURL(new Blob([texto], { type: "text/csv;charset=utf-8" }));
     var a = h("a", { href: url, download: arquivo }); document.body.append(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
@@ -221,6 +256,7 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
           h("span", { class: "muted" }, p.qtd + (p.qtd === 1 ? " atendimento" : " atendimentos") + " · " + p.treinos + (p.treinos === 1 ? " treino" : " treinos")),
           h("span", { class: "muted" }, "Último em " + data(p.ultima)),
           p.pendentes ? h("span", { class: "pend" }, p.pendentes + (p.pendentes === 1 ? " atendimento sem avaliação final" : " atendimentos sem avaliação final")) : h("span", { class: "muted" }, "Todos com avaliação final"),
+          feedbacksDe(p.chave).length ? h("span", { class: "muted" }, "Feedback enviado") : h("span", { class: "pend" }, "Ainda sem feedback"),
           h("span", { class: "go" }, "Ver desempenho →"));
       }));
     }
@@ -235,11 +271,32 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
           h("div", { class: "topbar" }, h("h2", null, "Atendentes (" + todos.length + ")"),
             h("div", { class: "filters", style: "flex:0 1 320px" }, h("div", { class: "field" }, h("label", { for: "f-nome", class: "sr" }, "Buscar atendente"), campoNome))),
           h("div", { id: "lista-pessoas" }, cardsPessoas())),
+        secaoFeedbackTurma(),
         h("section", { class: "section" },
           h("h2", null, "Últimos atendimentos"),
           tabelaAtendimentos(recentes.slice(0, 15), true))
       ]
     ];
+  }
+
+  function secaoFeedbackTurma() {
+    var fbs = feedbacksDe(null);
+    var comDuvida = fbs.filter(function (f) { return f.duvidas; });
+    var m = media(fbs, function (f) { return f.nota; });
+    return h("section", { class: "section" },
+      h("div", { class: "topbar" },
+        h("h2", null, "Feedback da turma (" + fbs.length + ")"),
+        h("button", { class: "btn ghost", onclick: function () { csvFeedback(fbs, "feedback-treino-infornet.csv"); }, disabled: !fbs.length }, "Baixar feedbacks (CSV)")),
+      !fbs.length ? h("div", { class: "empty" }, h("strong", null, "Nenhum feedback ainda"),
+        h("p", { class: "muted" }, "Os atendentes respondem no fim do treino: nota de 1 a 5, o que aprenderam, dúvidas e sugestões.")) : [
+        h("div", { class: "kpis tres" },
+          h("div", { class: "kpi" }, h("span", null, "Nota média do treino"), h("strong", { style: "color:" + cor(m * 2) }, fmt(m) + " / 5")),
+          h("div", { class: "kpi" }, h("span", null, "Respostas"), h("strong", null, fbs.length)),
+          h("div", { class: "kpi" }, h("span", null, "Com dúvidas"), h("strong", { style: comDuvida.length ? "color:var(--warn)" : null }, comDuvida.length))),
+        comDuvida.length ? h("div", { class: "panel" }, h("h3", null, "Dúvidas para responder na aula"),
+          h("ul", { class: "list" }, comDuvida.map(function (f) { return h("li", null, h("b", null, f.nome + ": "), f.duvidas); }))) : null,
+        h("div", { class: "fb-grid" }, fbs.map(function (f) { return cartaoFeedback(f, true); }))
+      ]);
   }
 
   // Desempenho de uma pessoa
@@ -291,8 +348,18 @@ table.res tbody tr.click:hover { background: var(--surface-2); }
               h("td", { class: "n", style: "color:" + cor(m) }, fmt(m)));
           }))))),
       h("section", { class: "section" },
+        h("h2", null, "Feedback sobre o treino"),
+        feedbacksDe(p.chave).length
+          ? h("div", { class: "fb-grid" }, feedbacksDe(p.chave).map(function (f) { return cartaoFeedback(f, false); }))
+          : h("div", { class: "empty" }, h("strong", null, p.nome + " ainda não enviou feedback"), h("p", { class: "muted" }, "O formulário aparece para o atendente no fim do treino."))),
+      h("section", { class: "section" },
         h("h2", null, "Atendimentos"),
-        tabelaAtendimentos(rs, false))
+        tabelaAtendimentos(rs, false)),
+      st.apagarPessoa
+        ? h("div", { class: "confirm" }, h("span", null, "Apagar todos os atendimentos e feedbacks de " + p.nome + "? Não dá para desfazer."),
+            h("button", { class: "btn danger", onclick: function () { st.apagarPessoa = false; var k = p.chave; ir(null); carregar({ apagarAtendente: k }); } }, "Apagar tudo"),
+            h("button", { class: "btn ghost", onclick: function () { st.apagarPessoa = false; render(); } }, "Cancelar"))
+        : h("div", { class: "row" }, h("button", { class: "btn link", onclick: function () { st.apagarPessoa = true; render(); } }, "Apagar todos os dados deste atendente (por exemplo, um teste)"))
     ];
   }
 
