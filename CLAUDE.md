@@ -63,6 +63,7 @@ Escreva sempre em português. O nome correto da empresa é **Infornet** (não "I
 - O simulador registra o tempo médio de resposta do atendente em cada conversa (área do instrutor e planilha).
 - Feedback do atendente no fim do treino (nota 1 a 5, o que aprendeu, dúvidas, sugestões), salvo no Redis e mostrado em `/instrutor` por pessoa e para a turma. Roteiro de teste e da aula em `docs/roteiro-teste-e-aula.md`.
 - No fim dos 4 clientes, o atendente vê na hora um resumo do aprendizado (ponto forte, ponto a treinar, dicas, frase sugerida). Mensagens prontas para testar: `docs/respostas-prontas-para-teste.md`.
+- Versão gratuita no ar (GitHub Pages, pasta `docs/`): simulador em https://facanhaluisaaa-create.github.io/INFORNET/ (IA pela Puter; cada pessoa entra com conta Puter grátis; não salva resultados no servidor) e quiz de 12 perguntas dos slides em https://facanhaluisaaa-create.github.io/INFORNET/quiz.html (perguntas em `docs/quiz-perguntas.md`). A Vercel não foi usada por falta de verba para a API.
 - Variáveis na Vercel: `ANTHROPIC_API_KEY`, `CODIGO_TURMA`, `SENHA_INSTRUTOR` e as do Upstash Redis.
 - Logo oficial recebida em 23/11/2026: `simulador/logo-infornet.jpg` (fundo escuro, mostrada num bloco escuro) e `simulador/icone-infornet.png` (ícone da aba). Azul da marca usado como cor de destaque.
 - Versão de demonstração no claude.ai (artefato, sem servidor, sem área do instrutor): https://claude.ai/artifact/86B7hB9hGGH2Rfd8iG9Zcz; código em `artefato/simulador-infornet.html`.
