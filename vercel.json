@@ -1,0 +1,40 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/simulador/index.html"
+    },
+    {
+      "source": "/instrutor",
+      "destination": "/simulador/instrutor.html"
+    },
+    {
+      "source": "/resultados",
+      "destination": "/simulador/instrutor.html"
+    },
+    {
+      "source": "/app.js",
+      "destination": "/simulador/app.js"
+    },
+    {
+      "source": "/styles.css",
+      "destination": "/simulador/styles.css"
+    },
+    {
+      "source": "/logo-infornet.jpg",
+      "destination": "/simulador/logo-infornet.jpg"
+    },
+    {
+      "source": "/icone-infornet.png",
+      "destination": "/simulador/icone-infornet.png"
+    }
+  ],
+  "functions": {
+    "api/cliente.js": {
+      "maxDuration": 60
+    },
+    "api/avaliar.js": {
+      "maxDuration": 120
+    }
+  }
+}
