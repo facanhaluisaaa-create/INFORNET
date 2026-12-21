@@ -522,7 +522,7 @@ button { cursor: pointer; }
   }
   // ---------- Resultados para o instrutor ----------
   // Endereço do Apps Script da planilha Google do instrutor. Os alunos não veem a nota: ela vai só para a planilha.
-  var PLANILHA_URL = "https://script.google.com/macros/s/AKfycbz7cRdGo2llm_UBLP9CzeGWCpBmhhVsG3jXkn-3MwuEnwmGrSjLVtoutmr4YGXIH7Mrig/exec";
+  var PLANILHA_URL = "https://script.google.com/macros/s/AKfycbxlZ-dO0ws0VxwpL4sfD5lw5eE3alGoVGYaMo6anCaGfF5qA4q7CUagf9rH_NtqTTs1hg/exec";
   var CHAVE_PENDENTES = "infornet-resultados-pendentes";
   function lerPendentes() { try { return JSON.parse(localStorage.getItem(CHAVE_PENDENTES) || "[]"); } catch (e) { return []; } }
   function gravarPendentes(l) { try { localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(l)); } catch (e) { /* sem armazenamento */ } }
